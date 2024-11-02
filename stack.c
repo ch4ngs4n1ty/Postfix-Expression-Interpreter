@@ -7,6 +7,8 @@
 
 #include <stdio.h>
 
+#include <stdlib.h>
+
 #include "stack.h"
 
 /**
@@ -16,9 +18,9 @@
 */
 stack_t *make_stack(void) {
 
-	stack_t *stack;
+	stack_t	*stack;
 
-	*stack= (stack_t *)malloc(sizeof(stack_t);
+	stack = (stack_t *)malloc(sizeof(stack_t));
 
 	stack->top = NULL;
 
@@ -34,9 +36,9 @@ stack_t *make_stack(void) {
 */
 void push(stack_t *stack, void *data) {
 
-	stack_node_t node;
+	stack_node_t *node;
 
-	node = (stack_node_t)malloc(sizeof(stack_node_t);
+	node = (stack_node_t *)malloc(sizeof(stack_node_t));
 
 	node->data = data;
 
@@ -74,7 +76,7 @@ void *top(stack_t *stack) {
 */
 void pop(stack_t *stack) {
 
-	if ((empty_stack(stack)) {
+	if (empty_stack(stack)) {
 
 		exit(EXIT_FAILURE);
 
@@ -111,11 +113,9 @@ void free_stack(stack_t *stack) {
 
 	stack_node_t *current_node = stack->top; //set the node to top first
 
-	stack_node_t *next_node;
-
 	while (current_node != NULL) { //interates the whole stack and deallocating them
 
-		next = current_node->next_node;
+		stack_node_t *next = current_node->next;
 
 		free(current_node);
 
