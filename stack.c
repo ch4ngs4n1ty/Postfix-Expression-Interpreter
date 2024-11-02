@@ -1,5 +1,6 @@
 //
 // file: stack.c
+// description:
 //
 // @author: Ethan Chang
 //
@@ -73,10 +74,17 @@ void *top(stack_t *stack) {
 */
 void pop(stack_t *stack) {
 
-	free(stack);
+	if ((empty_stack(stack)) {
 
-	stack->next->data = stack->top->data;
+		exit(EXIT_FAILURE);
 
+	}
+
+	stack_node_t *tmp = stack->top;
+
+	stack->top  = stack->top->next;
+
+	free(tmp);
 
 }
 
@@ -101,10 +109,21 @@ int empty_stack(stack_t *stack) {
 */
 void free_stack(stack_t *stack) {
 
+	stack_node_t *current_node = stack->top; //set the node to top first
 
+	stack_node_t *next_node;
 
+	while (current_node != NULL) { //interates the whole stack and deallocating them
 
+		next = current_node->next_node;
 
+		free(current_node);
+
+		current_node = next;
+
+	}
+
+	free(stack);
 
 }
 
