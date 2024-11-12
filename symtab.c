@@ -15,11 +15,15 @@
 
 symbol_t *symb_tbl = NULL;
 
+/**
+*
+*
+*
+*
+*/
 void build_table(char *filename) {
 
-	FILE *file;
-
-	file = fopen(filename, "r"); //opens the file the user inputs
+	FILE *file = fopen(filename, "r"); //opens the file the user inputs
 
 	if (file == NULL) {
 
@@ -29,26 +33,93 @@ void build_table(char *filename) {
 
 	}
 
-
-	char typeVar[BUFLEN]; //variable type
-
 	char nameVar[BUFLEN]; //variable name
 
 	int valVar; //variable value
 
-	while (fscanf(file, "%s %s %d", typeVar, nameVar, valVar) == 3) {
+	while (fscanf(file, "%s", nameVar) == 1) {
+
+		if (nameVar[0] == '#') {
+
+		        char temp[BUFLEN];
+
+		        fgets(temp, sizeof(temp), file);
+
+		        continue;
+
+		}
 
 
-		//use creeate symbol here
+		if (fscanf(file, "%d", &valVar) == 1) {
 
+		        symbol_t *new_symbol = create_symbol(nameVar, valVar);
+
+			new_symbol->next = symb_tbl;
+
+		        symb_tbl = new_symbol;
+
+		}
+
+
+  	}
+
+	fclose(file);
+
+}
+
+/**
+*
+*
+*
+*
+*
+*/
+void dump_table(void) {
+
+	printf("SYMBOL TABLE:\n");
+
+	symbol_t *curSymbl = symb_tbl;
+
+	while (curSymbl != NULL) {
+
+		printf("\tName: %s, Value: %d\n", curSymbl->var_name, curSymbl->val);
+
+		curSymbl = curSymbl->next;
 
 	}
 
 }
 
+/**
+* Creates symbols for the symbol table
+*
+* @param name:
+* @param val:
+*
+* @return: created symbols for the table
+*
+*/
 symbol_t *create_symbol(char *name, int val) {
 
+	symbol_t *symbol;
 
+	symbol = (symbol_t *)malloc(sizeof(symbol_t));
+
+	symbol->var_name = (char *)malloc(strlen(name) + 1); //plus 1 because it represents null terminator as string
+
+	strcpy(symbol->var_name , name);
+
+	symbol->val = val;
+
+
+
+	return (symbol);
 
 }
+
+
+
+
+
+
 
