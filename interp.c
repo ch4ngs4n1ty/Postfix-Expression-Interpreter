@@ -33,6 +33,15 @@ int main(int argc, char *argv[]) {
 
 	dump_table();
 
+	char postExp[100];
+
+	printf("Enter postfix expressions (CTRL-D to exit): ");
+
+	while (fgets(postExp, sizeof(postExp), stdin) != NULL) {
+
+
+	}
+
 
 	return EXIT_SUCCESS;
 
