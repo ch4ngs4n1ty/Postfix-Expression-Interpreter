@@ -91,6 +91,35 @@ void dump_table(void) {
 }
 
 /**
+*
+*
+*
+*
+*
+*
+*/
+symbol_t *lookup_table(char *variable) {
+
+	symbol_t *curVariable = symb_tbl;
+
+	while (curVariable != NULL) {
+
+		if (strcmp(curVariable->var_name, variable) == 0) {
+
+			return curVariable;
+
+		}
+
+		curVariable = curVariable->next;
+
+	}
+
+	return NULL; //when the variable is not in the table
+
+}
+
+
+/**
 * Creates symbols for the symbol table
 *
 * @param name:
