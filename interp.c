@@ -15,26 +15,73 @@
 
 #include "symtab.h"
 
-
+/**
+*
+*
+*
+*
+*
+*/
 void read_eval_print() {
 
 	char input[100];
 
 	printf("Enter postfix expressions (CTRL-D to exit):\n");
 
-	while (1) {
+	while (printf("> "), fgets(input, sizeof(input), stdin) != NULL) {
 
-		printf("> ");
+		int i = 0;
 
-		if (!fgets(input, sizeof(input), stdin)) {
+		while (input[i] != '\0') {
 
-			break; //it will stop when user types CTRL-D
+			if (input[i] == '\n') {
+
+				input[i] = '\0';
+
+				break;
+			}
+
+		        i++;
+
+        	}
+
+		char *hashtag = strchr(input, '#');
+
+		if (hashtag != NULL) {
+
+			*hashtag = '\0';
 
 		}
 
-		printf("%s", input);
+		if (strlen(input) == 0) {
+
+			continue;
+
+		}
+
+		char *varName = strtok(input, " ");
+
+		while (varName != NULL) {
+
+			symbol_t *value = lookup_table(varName);
+
+			if (value != NULL) {
+
+				printf("%s = %d\n", varName, value->val);
+
+			} else {
+
+				printf("Undefined symbol!\n");
+
+			}
+
+			varName = strtok(NULL, " ");
+
+		}
 
 	}
+
+	printf(" <-- user entered CTRL-D\n");
 
 }
 
