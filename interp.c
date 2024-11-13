@@ -9,9 +9,36 @@
 
 #include <stdlib.h>
 
+#include <string.h>
+
 #include "stack.h"
 
 #include "symtab.h"
+
+
+void read_eval_print() {
+
+	char input[100];
+
+	printf("Enter postfix expressions (CTRL-D to exit):\n");
+
+	while (1) {
+
+		printf("> ");
+
+		if (!fgets(input, sizeof(input), stdin)) {
+
+			break; //it will stop when user types CTRL-D
+
+		}
+
+		printf("%s", input);
+
+	}
+
+}
+
+
 
 int main(int argc, char *argv[]) {
 
@@ -33,14 +60,7 @@ int main(int argc, char *argv[]) {
 
 	dump_table();
 
-	char postExp[100];
-
-	printf("Enter postfix expressions (CTRL-D to exit): ");
-
-	while (fgets(postExp, sizeof(postExp), stdin) != NULL) {
-
-
-	}
+	read_eval_print();
 
 
 	return EXIT_SUCCESS;
