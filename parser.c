@@ -21,8 +21,6 @@
 
 parse_error_t parseError = PARSE_NONE; //global variable representing parsing errors, starts with no errors in beginning
 
-
-
 /**
 *
 *
@@ -72,6 +70,30 @@ op_type_t op_check(const char *token) {
 *
 *
 *
+*
+*/
+exp_type_t int_check(const char *token) {
+
+	char *ptr;
+
+	strtol(token, &ptr, 10); //extracting the string into an integer
+
+	if (*ptr == '\0') {
+
+		return INTEGER; //if it's null terminated, then it's an integer
+
+	}
+
+	return SYMBOL; //if it's not null terminated
+
+}
+
+/**
+*
+*
+*
+*
+*
 */
 tree_node_t *parse(stack_t *stack) {
 
@@ -91,13 +113,19 @@ tree_node_t *parse(stack_t *stack) {
 
 	if (opParse != NO_OP) {
 
+		tree_node_t *rightNode = parse(stack);
+
+		tree_node_t *leftNode = parse(stack);
+
+		return make_interior(opParse, tokenParse, leftNode, rightNode);
 
 	} else { //if token isn't an operation, token is a decimal integer, symbol, or literal
 
+		exp_type_t expParse = int_check(tokenParse) ? INTEGER : SYMBOL;
+
+		return make_leaf(expParse, tokenParse);
 
 	}
-
-
 
 }
 
