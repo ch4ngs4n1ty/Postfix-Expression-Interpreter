@@ -121,17 +121,21 @@ tree_node_t *parse(stack_t *stack) {
 
 	}
 
-	if (strcmp(tokenParse, "?") == 0) { // ternary operation: a ? b : c
+	if (opParse == Q_OP) { // ternary operation: a ? b : c
 
 		tree_node_t *testParse = parse(stack); //a expression
 
-		tree_node_t *trueParse = parse(stack); //b expression
+		tree_node_t *trueParse = parse(stack); //b expression, true
 
-		tree_node_t *falseParse = parse(stack); //c expression
+		tree_node_t *falseParse = parse(stack); //c expression, false
 
 		tree_node_t *altParse = make_interior(ALT_OP, ":", trueParse, falseParse); //makes an alternative as b : c
 
-		return make_interior(Q_OP, Q_OP_STR, testParse, altParse); //makes an interior of a ? b : c
+		tree_node_t *ternaryParse =  make_interior(Q_OP, tokenParse, testParse, NULL);
+
+		((interior_node_t*)ternaryParse)->right = altParse;
+
+		return ternaryParse;
 
 	}
 
