@@ -207,3 +207,104 @@ tree_node_t *make_parse_tree(char *expr) {
 	return rootParse;
 
 }
+
+
+/**
+*
+*
+*
+*
+*
+*/
+int eval_tree(tree_node_t *node) {
+
+	if (node == NULL) {
+
+		return 0;
+
+	}
+
+	if (node->type == LEAF) {
+
+		leaf_node_t *leafNode = (leaf_node_t *)node->node;
+
+		if (leafNode->exp_type == INTEGER) {
+
+			char *ptr;
+
+			int leafVal = strtol(node->token, &ptr, 10);
+
+
+			if (*ptr != '\0') {
+
+				fprintf(stderr, "Invalid l-value");
+
+				exit(EXIT_FAILURE);
+
+			}
+
+			return leafVal;
+
+
+		} else if (leafNode->exp_type == SYMBOL) {
+
+
+			symbol_t *symbolVal = lookup_table(node->token);
+
+			if (symbolVal == NULL) {
+
+				fprintf(stderr, "Undefined symbol");
+
+				exit(EXIT_FAILURE);
+			}
+
+			return symbolVal->val;
+
+		}
+
+	} else if (node->type == INTERIOR) {
+
+		interior_node_t *interiorNode = (interior_node_t *)node->node;
+
+		int leftVal = eval_tree(interiorNode->left);
+
+		int rightVal = eval_tree(interiorNode->right);
+
+		if (interiorNode->op == '+') {
+
+			return leftVal * rightVal;
+
+		} else if (interiorNode->op == '-') {
+
+			return leftVal - rightVal;
+
+		} else if (interiorNode->op == '*') {
+
+			return leftVal * rightVal;
+
+		} else if (interiorNode->op == '/') {
+
+			if (rightVal == 0) {
+
+				fprintf(stderr, "Division by zero\n");
+
+				exit(EXIT_FAILURE);
+
+			}
+
+			return leftVal / rightVal;
+
+		}
+
+
+	} else {
+
+		fprintf(stderr, "Unknown operation\n");
+
+		exit(EXIT_FAILURE);
+
+	}
+
+	return 0; //if there's no interior or leaf node
+
+}
