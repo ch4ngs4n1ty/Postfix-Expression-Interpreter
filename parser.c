@@ -1,4 +1,3 @@
-//
 // file:
 // description:
 //
@@ -6,10 +5,11 @@
 //
 //
 
-
 #include <stdio.h>
 
 #include <stdlib.h>
+
+#include <stddef.h>
 
 #include <string.h>
 
@@ -50,9 +50,9 @@ op_type_t op_check(const char *token) {
 
 		return MOD_OP;
 
-	} else if (strcmp(token, Q_OP_STR) == 0 ) { //ternary operation
+//	} else if (strcmp(token, Q_OP_STR) == 0 ) { //ternary operation
 
-		return Q_OP;
+//		return Q_OP;
 
 	} else if (strcmp(token, ASSIGN_OP_STR) == 0 ) { //assignment
 
@@ -78,13 +78,7 @@ exp_type_t int_check(const char *token) {
 
 	strtol(token, &ptr, 10); //extracting the string into an integer
 
-	if (*ptr == '\0') {
-
-		return INTEGER; //if it's null terminated, then it's an integer
-
-	}
-
-	return SYMBOL; //if it's not null terminated
+	return (*ptr == '\0') ? INTEGER : SYMBOL;  //if it's not null terminated
 
 }
 
@@ -126,6 +120,24 @@ tree_node_t *parse(stack_t *stack) {
 		return make_leaf(expParse, tokenParse);
 
 	}
+
+	if (strcmp(tokenParse, "?") == 0) { // ternary operation: a ? b : c
+
+		tree_node_t *testParse = parse(stack); //a expression
+
+		tree_node_t *trueParse = parse(stack); //b expression
+
+		tree_node_t *falseParse = parse(stack); //c expression
+
+		tree_node_t *altParse = make_interior(ALT_OP, ":", trueParse, falseParse); //makes an alternative as b : c
+
+		return make_interior(Q_OP, Q_OP_STR, testParse, altParse); //makes an interior of a ? b : c
+
+	}
+
+	fprintf(stderr, "Illegal token");
+
+	return NULL;
 
 }
 
