@@ -266,36 +266,68 @@ int eval_tree(tree_node_t *node) {
 
 		interior_node_t *interiorNode = (interior_node_t *)node->node;
 
-		int leftVal = eval_tree(interiorNode->left);
+		tree_node_t *leftNode = interiorNode->left;
 
-		int rightVal = eval_tree(interiorNode->right);
+		tree_node_t *rightNode = interiorNode->right;
 
-		if (interiorNode->op == '+') {
+		if (interiorNode->op != ASSIGN_OP_STR) {
 
-			return leftVal * rightVal;
+			int leftVal = eval_tree(interiorNode->left);
 
-		} else if (interiorNode->op == '-') {
+			int rightVal = eval_tree(interiorNode->right);
 
-			return leftVal - rightVal;
+			if (interiorNode->op == '+') {
 
-		} else if (interiorNode->op == '*') {
+				return leftVal * rightVal;
 
-			return leftVal * rightVal;
+			} else if (interiorNode->op == '-') {
 
-		} else if (interiorNode->op == '/') {
+				return leftVal - rightVal;
 
-			if (rightVal == 0) {
+			} else if (interiorNode->op == '*') {
 
-				fprintf(stderr, "Division by zero\n");
+				return leftVal * rightVal;
+
+			} else if (interiorNode->op == '/') {
+
+				if (rightVal == 0) {
+
+					fprintf(stderr, "Division by zero\n");
+
+					exit(EXIT_FAILURE);
+
+				}
+
+				return leftVal / rightVal;
+
+			}
+
+		} else {
+
+			if (interiorNode->left->node != LEAF) {
+
+				fprintf(stderr, "error");
 
 				exit(EXIT_FAILURE);
 
 			}
 
-			return leftVal / rightVal;
+			char *varName = leftNode->token;
 
+			symbol_t *sym = lookup_table(varName);
+
+			int val = eval_tree(rightNode);
+
+			if (sym == NULL) {
+
+				sym = create_symbol(varName, val);
+
+			}
+
+			sym->value = val;
+
+			return val;
 		}
-
 
 	} else {
 
