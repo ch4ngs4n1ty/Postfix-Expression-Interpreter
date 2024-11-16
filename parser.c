@@ -27,6 +27,35 @@ parse_error_t parseError = PARSE_NONE; //global variable representing parsing er
 *
 *
 *
+*
+*/
+void rep(char *exp) {
+
+	tree_node_t *parseTree = make_parse_tree(exp);
+
+	if (parseTree == NULL) {
+
+		return;
+
+	}
+
+	int result = eval_tree(parseTree);
+
+	print_infix(parseTree);
+
+	printf(" =%d\n", result);
+
+	cleanup_tree(parseTree);
+
+}
+
+
+/**
+*
+*
+*
+*
+*
 */
 op_type_t op_check(const char *token) {
 
@@ -230,14 +259,23 @@ int eval_tree(tree_node_t *node) {
 
 		if (leafNode->exp_type == INTEGER) {
 
+			printf("The node: %s\n", node->token);
+
+			if (node->token == NULL) {
+
+				fprintf(stderr, "Empty token\n");
+
+				exit(EXIT_FAILURE);
+
+			}
+
 			char *ptr;
 
 			int leafVal = strtol(node->token, &ptr, 10);
 
-
 			if (*ptr != '\0') {
 
-				fprintf(stderr, "Invalid l-value");
+				fprintf(stderr, "Invalid l-value\n");
 
 				exit(EXIT_FAILURE);
 
@@ -374,8 +412,6 @@ void print_infix(tree_node_t * node) {
 
 	if (node->type == LEAF) { //either integer or symbol
 
-		leaf_node_t *leafNode = (leaf_node_t *)node->node;
-
 		printf("%s", node->token);
 
 	} else if (node->type == INTERIOR) { //operations like +, -, /, *
@@ -393,5 +429,34 @@ void print_infix(tree_node_t * node) {
 		printf(")");
 
 	}
+
+}
+
+
+/**
+*
+*
+*
+*
+*/
+void cleanup_tree(tree_node_t * node) {
+
+	if (node == NULL) {
+
+		return;
+
+	}
+
+	if (node->type == INTERIOR) { //interior has two node childs
+
+		interior_node_t *interiorNode = (interior_node_t *)node->node;
+
+		cleanup_tree(interiorNode->left); //recursively call for freeing left child
+
+		cleanup_tree(interiorNode->right); //recursively call for freeing right child
+
+	}
+
+	free(node);
 
 }
