@@ -370,16 +370,28 @@ void print_infix(tree_node_t * node) {
 
 	}
 
-	if (node->type == LEAF) {
+	//example: "a" "b" "+" "c" "*" "7" "+" =  (((a+b)*c)+7)
+
+	if (node->type == LEAF) { //either integer or symbol
 
 		leaf_node_t *leafNode = (leaf_node_t *)node->node;
 
 		printf("%s", node->token);
 
+	} else if (node->type == INTERIOR) { //operations like +, -, /, *
+
+		interior_node_t *interiorNode = (interior_node_t *)node->node;
+
+		printf("(");
+
+		print_infix(interiorNode->left);
+
+		printf("%s", node->token);
+
+		print_infix(interiorNode->right);
+
+		printf(")");
+
 	}
-
-
-
-
 
 }
