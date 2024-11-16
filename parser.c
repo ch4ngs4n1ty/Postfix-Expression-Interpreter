@@ -270,7 +270,7 @@ int eval_tree(tree_node_t *node) {
 
 		tree_node_t *rightNode = interiorNode->right;
 
-		if (interiorNode->op != ASSIGN_OP_STR) {
+		if (interiorNode->op != ASSIGN_OP || interiorNode->op != Q_OP) {
 
 			int leftVal = eval_tree(interiorNode->left);
 
@@ -304,29 +304,42 @@ int eval_tree(tree_node_t *node) {
 
 		} else {
 
-			if (interiorNode->left->node != LEAF) {
+			if (interiorNode->op == ASSIGN_OP) {
 
-				fprintf(stderr, "error");
+				if (leftNode->type != LEAF) {
 
-				exit(EXIT_FAILURE);
+					fprintf(stderr, "error");
+
+					exit(EXIT_FAILURE);
+
+				}
+
+				char *varName = leftNode->token;
+
+				symbol_t *sym = lookup_table(varName);
+
+				int val = eval_tree(rightNode);
+
+				if (sym == NULL) {
+
+					sym = create_symbol(varName, val);
+
+				}
+
+				sym->val = val;
+
+				return val;
+
+			} else {
+
+				int conditionNode = eval_tree(leftNode);
+
+				interior_node_t *altNode = (interior_node_t *)rightNode->node;
+
+				return conditionNode ? eval_tree(altNode->left) : eval_tree(altNode->right);
 
 			}
 
-			char *varName = leftNode->token;
-
-			symbol_t *sym = lookup_table(varName);
-
-			int val = eval_tree(rightNode);
-
-			if (sym == NULL) {
-
-				sym = create_symbol(varName, val);
-
-			}
-
-			sym->value = val;
-
-			return val;
 		}
 
 	} else {
@@ -338,5 +351,35 @@ int eval_tree(tree_node_t *node) {
 	}
 
 	return 0; //if there's no interior or leaf node
+
+}
+
+/**
+*
+*
+*
+*
+*
+*
+*/
+void print_infix(tree_node_t * node) {
+
+	if (node == NULL) {
+
+		return;
+
+	}
+
+	if (node->type == LEAF) {
+
+		leaf_node_t *leafNode = (leaf_node_t *)node->node;
+
+		printf("%s", node->token);
+
+	}
+
+
+
+
 
 }
