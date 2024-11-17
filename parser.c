@@ -43,7 +43,7 @@ void rep(char *exp) {
 
 	print_infix(parseTree);
 
-	printf(" =%d\n", result);
+	printf(" = %d\n", result);
 
 	cleanup_tree(parseTree);
 
@@ -79,9 +79,9 @@ op_type_t op_check(const char *token) {
 
 		return MOD_OP;
 
-//	} else if (strcmp(token, Q_OP_STR) == 0 ) { //ternary operation
+	} else if (strcmp(token, Q_OP_STR) == 0 ) { //ternary operation
 
-//		return Q_OP;
+		return Q_OP;
 
 	} else if (strcmp(token, ASSIGN_OP_STR) == 0 ) { //assignment
 
@@ -134,39 +134,60 @@ tree_node_t *parse(stack_t *stack) {
 
 	op_type_t opParse = op_check(tokenParse);
 
-	if (opParse != NO_OP) {
+	if (opParse != NO_OP && opParse != Q_OP) {
 
 		tree_node_t *rightNode = parse(stack);
 
 		tree_node_t *leftNode = parse(stack);
 
+		if (rightNode == NULL) {
+
+			return NULL;
+
+		}
+
+		if (leftNode == NULL) {
+
+			return NULL;
+
+		}
+
+//		printf("Right node parsed: %s\n", rightNode->token);
+
+//		printf("Left node parsed: %s\n", leftNode->token);
+
 		return make_interior(opParse, tokenParse, leftNode, rightNode);
 
-	} else { //if token isn't an operation, token is a decimal integer, symbol, or literal
+	} else if (opParse == Q_OP) { // ternary operation: a ? b : c
 
-		exp_type_t expParse = int_check(tokenParse) ? INTEGER : SYMBOL;
+		tree_node_t *falseNode = parse(stack); //a expression
+
+		tree_node_t *trueNode = parse(stack); //c expression, true
+
+		tree_node_t *testNode = parse(stack); //b expression, false
+
+		if (testNode == NULL || trueNode == NULL || falseNode == NULL) {
+
+			return NULL;
+
+		}
+
+		tree_node_t *altParse = make_interior(ALT_OP, ":", trueNode, falseNode); //makes an alternative as b : c
+
+		tree_node_t *ternaryParse =  make_interior(Q_OP, tokenParse, testNode, altParse);
+
+//		((interior_node_t*)ternaryParse)->right = altParse;
+
+		return ternaryParse;
+
+	} else {  //if token isn't an operation, token is a decimal integer, symbol, or literal
+
+		exp_type_t expParse = int_check(tokenParse);
 
 		return make_leaf(expParse, tokenParse);
 
 	}
 
-	if (opParse == Q_OP) { // ternary operation: a ? b : c
-
-		tree_node_t *testParse = parse(stack); //a expression
-
-		tree_node_t *trueParse = parse(stack); //b expression, true
-
-		tree_node_t *falseParse = parse(stack); //c expression, false
-
-		tree_node_t *altParse = make_interior(ALT_OP, ":", trueParse, falseParse); //makes an alternative as b : c
-
-		tree_node_t *ternaryParse =  make_interior(Q_OP, tokenParse, testParse, NULL);
-
-		((interior_node_t*)ternaryParse)->right = altParse;
-
-		return ternaryParse;
-
-	}
 
 	fprintf(stderr, "Illegal token");
 
@@ -219,7 +240,7 @@ tree_node_t *make_parse_tree(char *expr) {
 
 	}
 
-	if (empty_stack(stackParse) == 0) { //checks if stack is not empty and see if there's too many tokens
+	if (!empty_stack(stackParse)) { //checks if stack is not empty and see if there's too many tokens
 
 		parseError = TOO_MANY_TOKENS; //too many tokens to be parsed
 
@@ -237,7 +258,6 @@ tree_node_t *make_parse_tree(char *expr) {
 
 }
 
-
 /**
 *
 *
@@ -246,6 +266,8 @@ tree_node_t *make_parse_tree(char *expr) {
 *
 */
 int eval_tree(tree_node_t *node) {
+
+//	printf("%s\n", node->token);
 
 	if (node == NULL) {
 
@@ -259,19 +281,13 @@ int eval_tree(tree_node_t *node) {
 
 		if (leafNode->exp_type == INTEGER) {
 
-			printf("The node: %s\n", node->token);
-
-			if (node->token == NULL) {
-
-				fprintf(stderr, "Empty token\n");
-
-				exit(EXIT_FAILURE);
-
-			}
-
 			char *ptr;
 
+//			printf("%s\n", node->token);
+
 			int leafVal = strtol(node->token, &ptr, 10);
+
+//			printf("%d\n", leafVal);
 
 			if (*ptr != '\0') {
 
@@ -286,15 +302,16 @@ int eval_tree(tree_node_t *node) {
 
 		} else if (leafNode->exp_type == SYMBOL) {
 
-
 			symbol_t *symbolVal = lookup_table(node->token);
 
 			if (symbolVal == NULL) {
 
-				fprintf(stderr, "Undefined symbol");
+				fprintf(stderr, "Undefined symbol\n");
 
 				exit(EXIT_FAILURE);
 			}
+
+//			printf("%d\n", symbolVal->val);
 
 			return symbolVal->val;
 
@@ -304,33 +321,55 @@ int eval_tree(tree_node_t *node) {
 
 		interior_node_t *interiorNode = (interior_node_t *)node->node;
 
+		printf("%s\n", node->token);
+
 		tree_node_t *leftNode = interiorNode->left;
+
+		printf("%s\n", leftNode->token);
 
 		tree_node_t *rightNode = interiorNode->right;
 
-		if (interiorNode->op != ASSIGN_OP || interiorNode->op != Q_OP) {
+		printf("%s :???\n", rightNode->token);
 
-			int leftVal = eval_tree(interiorNode->left);
+		if (interiorNode->op != ASSIGN_OP && interiorNode->op != Q_OP) {
 
-			int rightVal = eval_tree(interiorNode->right);
+			int leftVal = eval_tree(leftNode);
 
-			if (interiorNode->op == '+') {
+			printf("%d\n", leftVal);
 
-				return leftVal * rightVal;
+			int rightVal = eval_tree(rightNode);
 
-			} else if (interiorNode->op == '-') {
+			printf("%d\n", rightVal);
+
+			if (interiorNode->op == ADD_OP) {
+
+				return leftVal + rightVal;
+
+			} else if (interiorNode->op == SUB_OP) {
 
 				return leftVal - rightVal;
 
-			} else if (interiorNode->op == '*') {
+			} else if (interiorNode->op == MUL_OP) {
 
 				return leftVal * rightVal;
 
-			} else if (interiorNode->op == '/') {
+			} else if (interiorNode->op == DIV_OP) {
 
 				if (rightVal == 0) {
 
 					fprintf(stderr, "Division by zero\n");
+
+					return 0;
+
+				}
+
+				return leftVal / rightVal;
+
+			} else if (interiorNode->op == MOD_OP) {
+
+				if (rightVal == 0) {
+
+					fprintf(stderr, "Divisions by zero\n");
 
 					exit(EXIT_FAILURE);
 
@@ -348,7 +387,7 @@ int eval_tree(tree_node_t *node) {
 
 					fprintf(stderr, "error");
 
-					exit(EXIT_FAILURE);
+					return 0;
 
 				}
 
@@ -368,13 +407,25 @@ int eval_tree(tree_node_t *node) {
 
 				return val;
 
-			} else {
+			} else if (interiorNode->op == Q_OP) {
 
-				int conditionNode = eval_tree(leftNode);
+				int conditionVal = eval_tree(leftNode);
 
-				interior_node_t *altNode = (interior_node_t *)rightNode->node;
+ 				printf("%d\n", conditionVal);
 
-				return conditionNode ? eval_tree(altNode->left) : eval_tree(altNode->right);
+				interior_node_t *altVal = (interior_node_t *)rightNode->node;
+
+				int leftVal = eval_tree(altVal->left);
+
+				printf("%d\n", leftVal);
+
+				int rightVal = eval_tree(altVal->right);
+
+				printf("%d\n", rightVal);
+
+				int result = conditionVal ? leftVal : rightVal;
+
+				return result;
 
 			}
 
@@ -384,7 +435,7 @@ int eval_tree(tree_node_t *node) {
 
 		fprintf(stderr, "Unknown operation\n");
 
-		exit(EXIT_FAILURE);
+		return 0;
 
 	}
 
