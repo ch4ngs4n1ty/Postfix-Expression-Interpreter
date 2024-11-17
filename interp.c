@@ -15,6 +15,12 @@
 
 #include "symtab.h"
 
+#include "tree_node.h"
+
+#include "parser.h"
+
+void rep(char *exp); //skeleton of read eval loop
+
 /**
 *
 *
@@ -27,6 +33,7 @@ void read_eval_print() {
 	char input[100];
 
 	printf("Enter postfix expressions (CTRL-D to exit):\n");
+
 
 	while (printf("> "), fgets(input, sizeof(input), stdin) != NULL) {
 
@@ -59,7 +66,11 @@ void read_eval_print() {
 
 		}
 
+		rep(input);
+
+/*
 		char *varName = strtok(input, " ");
+
 
 		while (varName != NULL) {
 
@@ -78,6 +89,8 @@ void read_eval_print() {
 			varName = strtok(NULL, " ");
 
 		}
+
+*/
 
 	}
 
@@ -109,6 +122,7 @@ int main(int argc, char *argv[]) {
 
 	read_eval_print();
 
+	dump_table();
 
 	return EXIT_SUCCESS;
 
