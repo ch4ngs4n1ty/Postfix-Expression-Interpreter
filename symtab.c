@@ -25,11 +25,19 @@ static symbol_t *symb_tbl = NULL; //global symbol table first sets as NULL
 */
 void build_table(char *filename) {
 
+	if (filename == NULL) { //if there's no filename, an empty table will be built
+
+		symb_tbl = NULL;
+
+		return;
+
+	}
+
 	FILE *file = fopen(filename, "r"); //opens the file the user inputs
 
-	if (file == NULL) {
+	if (file == NULL) { //if file can't be opened, then the error occurs
 
-		perror(filename);
+		fprintf(stderr, "error while reading the symbolt table file given on the command line");
 
 		exit(EXIT_FAILURE);
 
@@ -39,25 +47,27 @@ void build_table(char *filename) {
 
 	int valVar; //variable value
 
-	while (fscanf(file, "%s", nameVar) == 1) {
+	while (fscanf(file, "%s", nameVar) == 1) { //reading name of the symbols first
 
-		if (nameVar[0] == '#') {
 
-		        char temp[BUFLEN];
+		if (nameVar[0] == '#') { //if there is # in line, it will be skipped and continues the loop
 
-		        fgets(temp, sizeof(temp), file);
+		        char temp[BUFLEN]; //temporary buffer
+
+		        fgets(temp, sizeof(temp), file); //fgets() function used to skip the line
 
 		        continue;
 
 		}
 
-		if (fscanf(file, "%d", &valVar) == 1) {
 
-		        symbol_t *new_symbol = create_symbol(nameVar, valVar);
+		if (fscanf(file, "%d", &valVar) == 1) { //reading integers of the values next
 
-			new_symbol->next = symb_tbl;
+		        symbol_t *newSymbol = create_symbol(nameVar, valVar); //symbol and value being created as a symbol and added to the table
 
-		        symb_tbl = new_symbol;
+			newSymbol->next = symb_tbl; //next symbol will be NULL;
+
+		        symb_tbl = newSymbol;
 
 		}
 
@@ -68,10 +78,9 @@ void build_table(char *filename) {
 }
 
 /**
+* Outputs the symbol table including variable name and variable value
 *
-*
-*
-*
+* @return: printed symbol table
 *
 */
 void dump_table(void) {
@@ -91,26 +100,26 @@ void dump_table(void) {
 }
 
 /**
+* Uses the variable name and returns it with symbol_t object
 *
+* @variable: name of the variable
 *
-*
-*
-*
+* @return: symbol_t object of the variable, if not found, then it returns NULL
 *
 */
 symbol_t *lookup_table(char *variable) {
 
-	symbol_t *curVariable = symb_tbl;
+	symbol_t *curSymbol = symb_tbl;
 
-	while (curVariable != NULL) {
+	while (curSymbol != NULL) {
 
-		if (strcmp(curVariable->var_name, variable) == 0) {
+		if (strcmp(curSymbol->var_name, variable) == 0) {
 
-			return curVariable;
+			return curSymbol;
 
 		}
 
-		curVariable = curVariable->next;
+		curSymbol = curSymbol->next;
 
 	}
 
@@ -122,33 +131,31 @@ symbol_t *lookup_table(char *variable) {
 /**
 * Creates symbols for the symbol table
 *
-* @param name:
-* @param val:
+* @param name: name of the variable
 *
-* @return: created symbols for the table
+* @param val: value of the variable
+*
+* @return: created symbol_t object for the table
 *
 */
 symbol_t *create_symbol(char *name, int val) {
 
-	symbol_t *symbol;
+	symbol_t *newSymbol = (symbol_t *)malloc(sizeof(symbol_t));
 
-	symbol = (symbol_t *)malloc(sizeof(symbol_t));
+	newSymbol->var_name = (char *)malloc(strlen(name) + 1); //plus 1 because it represents null terminator as string
 
-	symbol->var_name = (char *)malloc(strlen(name) + 1); //plus 1 because it represents null terminator as string
+	strcpy(newSymbol->var_name , name); //copying one string into another so it can be transferable to the symbol table
 
-	strcpy(symbol->var_name , name);
+	newSymbol->val = val;
 
-	symbol->val = val;
-
-	return (symbol);
+	return (newSymbol);
 
 }
 
 /**
+* Deallocates the whole symbol table and each symbol
 *
-*
-*
-*
+* @return: deallocated symbol table
 *
 */
 void free_table(void) {
@@ -159,9 +166,9 @@ void free_table(void) {
 
 		symbol_t *nextTable = curTable->next;
 
-		free(curTable->var_name);
+		free(curTable->var_name); //frees the variable name
 
-		free(curTable);
+		free(curTable); //frees the symbol_t object of the variable
 
 		curTable = nextTable;
 
