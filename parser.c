@@ -1,5 +1,6 @@
-// file:
-// description:
+//
+// file: parser.c
+// description: implementation of parser data type
 //
 // @author: Ethan Chang
 //
@@ -267,8 +268,6 @@ tree_node_t *make_parse_tree(char *expr) {
 */
 int eval_tree(tree_node_t *node) {
 
-//	printf("%s\n", node->token);
-
 	if (node == NULL) {
 
 		return 0;
@@ -283,11 +282,7 @@ int eval_tree(tree_node_t *node) {
 
 			char *ptr;
 
-//			printf("%s\n", node->token);
-
 			int leafVal = strtol(node->token, &ptr, 10);
-
-//			printf("%d\n", leafVal);
 
 			if (*ptr != '\0') {
 
@@ -311,8 +306,6 @@ int eval_tree(tree_node_t *node) {
 				exit(EXIT_FAILURE);
 			}
 
-//			printf("%d\n", symbolVal->val);
-
 			return symbolVal->val;
 
 		}
@@ -321,25 +314,15 @@ int eval_tree(tree_node_t *node) {
 
 		interior_node_t *interiorNode = (interior_node_t *)node->node;
 
-		printf("%s\n", node->token);
-
 		tree_node_t *leftNode = interiorNode->left;
 
-		printf("%s\n", leftNode->token);
-
 		tree_node_t *rightNode = interiorNode->right;
-
-		printf("%s :???\n", rightNode->token);
 
 		if (interiorNode->op != ASSIGN_OP && interiorNode->op != Q_OP) {
 
 			int leftVal = eval_tree(leftNode);
 
-			printf("%d\n", leftVal);
-
 			int rightVal = eval_tree(rightNode);
-
-			printf("%d\n", rightVal);
 
 			if (interiorNode->op == ADD_OP) {
 
@@ -411,17 +394,11 @@ int eval_tree(tree_node_t *node) {
 
 				int conditionVal = eval_tree(leftNode);
 
- 				printf("%d\n", conditionVal);
-
 				interior_node_t *altVal = (interior_node_t *)rightNode->node;
 
 				int leftVal = eval_tree(altVal->left);
 
-				printf("%d\n", leftVal);
-
 				int rightVal = eval_tree(altVal->right);
-
-				printf("%d\n", rightVal);
 
 				int result = conditionVal ? leftVal : rightVal;
 
@@ -498,13 +475,21 @@ void cleanup_tree(tree_node_t * node) {
 
 	}
 
-	if (node->type == INTERIOR) { //interior has two node childs
+	if (node->type == LEAF) {
+
+		leaf_node_t *leafNode = (leaf_node_t *)node->node;
+
+		free(leafNode);
+
+	} else if (node->type == INTERIOR) { //interior has two node childs
 
 		interior_node_t *interiorNode = (interior_node_t *)node->node;
 
 		cleanup_tree(interiorNode->left); //recursively call for freeing left child
 
 		cleanup_tree(interiorNode->right); //recursively call for freeing right child
+
+		free(interiorNode);
 
 	}
 
