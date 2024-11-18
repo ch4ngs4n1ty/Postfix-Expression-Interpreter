@@ -1,6 +1,6 @@
 //
 // file: stack.c
-// description:
+// description: builds a dynamic memory stack using a linked list, holding tokenized elements
 //
 // @author: Ethan Chang
 //
@@ -14,15 +14,13 @@
 /**
 * Creates a new stack
 *
-*
+* @return: a new created stack
 */
 stack_t *make_stack(void) {
 
-	stack_t	*stack;
+	stack_t	*stack = (stack_t *)malloc(sizeof(stack_t)); //memory allocation of the stack
 
-	stack = (stack_t *)malloc(sizeof(stack_t));
-
-	stack->top = NULL;
+	stack->top = NULL; //always start with NULL
 
 	return (stack);
 
@@ -33,31 +31,35 @@ stack_t *make_stack(void) {
 *
 * @param stack: pointer to the stack
 * @param data: the token string
+*
+* @return: push a new node inside the stack
+*
 */
 void push(stack_t *stack, void *data) {
 
-	stack_node_t *node;
+	stack_node_t *newNode = (stack_node_t *)malloc(sizeof(stack_node_t));
 
-	node = (stack_node_t *)malloc(sizeof(stack_node_t));
+	newNode->data = data; //set new node data
 
-	node->data = data;
+	newNode->next = stack->top; //set new next node as the top
 
-	node->next = stack->top;
-
-	stack->top = node;
+	stack->top = newNode; //new node represents the top
 
 }
 
 /**
 * Gets the top stack data
 *
+* @param stack: pointer to the stack
 *
-*
+* @return: the top element of the stack
 *
 */
 void *top(stack_t *stack) {
 
-	if (empty_stack(stack)) {
+	if (empty_stack(stack)) { //if stack is empty, it exits with failure
+
+		fprintf(stderr, "attempt to retrieve the top of an empty stack");
 
 		exit(EXIT_FAILURE);
 
@@ -67,26 +69,29 @@ void *top(stack_t *stack) {
 
 }
 
-
 /**
 * Removes the top of the stack
 *
+* @param stack: pointer to the stack
 *
+* @return: the removed element of the stack
 *
 */
 void pop(stack_t *stack) {
 
-	if (empty_stack(stack)) {
+	if (empty_stack(stack)) { //if stack is empty, it exits with failure
+
+		fprintf(stderr, "attempt to pop from an empty stack");
 
 		exit(EXIT_FAILURE);
 
 	}
 
-	stack_node_t *tmp = stack->top;
+	stack_node_t *tmpNode = stack->top; //temporary node which is the top
 
-	stack->top  = stack->top->next;
+	stack->top  = stack->top->next; //the next node will become the top
 
-	free(tmp);
+	free(tmpNode); //deallocates the memory of the node that's being removed
 
 }
 
@@ -95,6 +100,8 @@ void pop(stack_t *stack) {
 *
 * @param stack: pointer to the stack
 *
+* @return: 1 if the stack is empty, 0 if the stack is not empty
+*
 */
 int empty_stack(stack_t *stack) {
 
@@ -102,24 +109,25 @@ int empty_stack(stack_t *stack) {
 
 }
 
-
 /**
+* Deallocates the memory of the stack
 *
+* @param stack: pointer to the stack
 *
-*
+* @return: deallocates entire stack
 *
 */
 void free_stack(stack_t *stack) {
 
-	stack_node_t *current_node = stack->top; //set the node to top first
+	stack_node_t *curNode = stack->top; //set the node to top first
 
-	while (current_node != NULL) { //interates the whole stack and deallocating them
+	while (curNode != NULL) { //iterates the whole stack and deallocating them
 
-		stack_node_t *next = current_node->next;
+		stack_node_t *nextNode = curNode->next;
 
-		free(current_node);
+		free(curNode); //deallocates the current node before getting the next node
 
-		current_node = next;
+		curNode = nextNode;
 
 	}
 
