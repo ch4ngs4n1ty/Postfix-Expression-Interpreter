@@ -63,11 +63,12 @@ void build_table(char *filename) {
 
 		if (fscanf(file, "%d", &valVar) == 1) { //reading integers of the values next
 
-		        symbol_t *newSymbol = create_symbol(nameVar, valVar); //symbol and value being created as a symbol and added to the table
+			create_symbol(nameVar, valVar);
+		        //symbol_t *newSymbol = create_symbol(nameVar, valVar); //symbol and value being created as a symbol and added to the table
 
-			newSymbol->next = symb_tbl; //next symbol will be NULL;
+			//newSymbol->next = symb_tbl; //next symbol will be NULL;
 
-		        symb_tbl = newSymbol;
+		        //symb_tbl = newSymbol;
 
 		}
 
@@ -140,6 +141,14 @@ symbol_t *lookup_table(char *variable) {
 */
 symbol_t *create_symbol(char *name, int val) {
 
+	symbol_t *existSymbol = lookup_table(name);
+
+	if (existSymbol != NULL) {
+
+		return existSymbol;
+
+	}
+
 	symbol_t *newSymbol = (symbol_t *)malloc(sizeof(symbol_t));
 
 	newSymbol->var_name = (char *)malloc(strlen(name) + 1); //plus 1 because it represents null terminator as string
@@ -147,6 +156,10 @@ symbol_t *create_symbol(char *name, int val) {
 	strcpy(newSymbol->var_name , name); //copying one string into another so it can be transferable to the symbol table
 
 	newSymbol->val = val;
+
+	newSymbol->next = symb_tbl;
+
+	symb_tbl = newSymbol;
 
 	return (newSymbol);
 
