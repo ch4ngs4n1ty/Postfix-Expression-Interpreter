@@ -1,6 +1,6 @@
 //
 // file: tree_node.c
-// description:
+// description: implementation of the tree node data types that can either be interior or symbol
 //
 // @author: Ethan Chang
 //
@@ -14,12 +14,18 @@
 
 #include "tree_node.h"
 
-
 /**
+* Builds an interior node with memory allocation.
 *
+* @param op: the operation of the node
 *
+* @param token: the token of the node
 *
+* @param left: pointer of the left child of the node
 *
+* @param right: pointer of the right child of the node
+*
+* @return: an Interior node but NULL if error
 *
 */
 tree_node_t *make_interior(op_type_t op, char *token, tree_node_t *left, tree_node_t *right) {
@@ -28,7 +34,7 @@ tree_node_t *make_interior(op_type_t op, char *token, tree_node_t *left, tree_no
 
 	node->type = INTERIOR; //set the node as INTERIOR
 
-	node->token = stdup(token); //duplicating the string
+	node->token = token; // set token to the node
 
 	interior_node_t *nodeInterior = (interior_node_t *)malloc(sizeof(interior_node_t));
 
@@ -44,21 +50,23 @@ tree_node_t *make_interior(op_type_t op, char *token, tree_node_t *left, tree_no
 
 }
 
-
 /**
+* Builds a leaf node with memory allocation
 *
+* @param exp_type: operation type, will either be an integer or symbol
 *
+* @param token: the token of the node
 *
-*
+* @return: a Leaf node but NULL if error
 *
 */
 tree_node_t *make_leaf(exp_type_t exp_type, char *token) {
 
 	tree_node_t *node = (tree_node_t *)malloc(sizeof(tree_node_t));
 
-	node->type = LEAF;
+	node->type = LEAF; //set node type to LEAF
 
-	node->token = stdup(token);
+	node->token = token; //set token to node
 
 	leaf_node_t *nodeLeaf = (leaf_node_t *)malloc(sizeof(leaf_node_t));
 
