@@ -111,6 +111,8 @@ void rep(char *exp) {
 
 		parse_error_message(parseError);
 
+		cleanup_tree(parseTree); //deallocates the tree and nodes
+
 	} else {
 
 		evalError = EVAL_NONE; //setting eval error to none everytime the loop occurs
@@ -121,17 +123,20 @@ void rep(char *exp) {
 
 			eval_error_message(evalError);
 
+			cleanup_tree(parseTree); //deallocates the tree and nodes
+
+
 		} else { //if no errors, normal output will occur
 
 			print_infix(parseTree);
 
 			printf(" = %d\n", result); //results come after the = sign
 
+			cleanup_tree(parseTree); //deallocates the tree and nodes
+
 		}
 
 	}
-
-	cleanup_tree(parseTree); //deallocates the tree and nodes
 
 }
 
@@ -282,12 +287,12 @@ tree_node_t *parse(stack_t *stack) {
 
 		exp_type_t expNode;
 		//exp_type_t expNode = int_check(tokenParse);
+
 		if (tokenParse[0] == '-') {
 
 			parseError = ILLEGAL_TOKEN;
 			
 		}
-
 
 		if (isdigit(tokenParse[0])) {
     	
@@ -382,8 +387,9 @@ tree_node_t *make_parse_tree(char *expr) {
 /**
 * Evaluates the parse tree and gets the result
 *
+* @param node:
 *
-*
+* @return: 
 *
 */
 int eval_tree(tree_node_t *node) {
