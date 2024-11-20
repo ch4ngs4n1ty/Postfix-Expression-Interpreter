@@ -1,6 +1,7 @@
 //
 // file: parser.c
-// description: implementation of parser data type
+// description: implementation of parser data type, 
+// evaluating and parsing the user's expressions
 //
 // @author: Ethan Chang
 //
@@ -14,7 +15,11 @@
 
 #include <string.h>
 
+//#include <ctype.h> //used to obtain isdigit() function
+
 #include "stack.h"
+
+#include "symtab.h"
 
 #include "tree_node.h"
 
@@ -23,11 +28,11 @@
 parse_error_t parseError = PARSE_NONE; //global variable representing parsing errors, starts with no errors in beginning
 
 /**
+* Reads the expression, evaluates the expression, and outputs it in a loop
 *
+* @param exp: an expression the user inputs
 *
-*
-*
-*
+* @return: output of the infix expression
 *
 */
 void rep(char *exp) {
@@ -44,19 +49,18 @@ void rep(char *exp) {
 
 	print_infix(parseTree);
 
-	printf(" = %d\n", result);
+	printf(" = %d\n", result); //results come after the = sign
 
-	cleanup_tree(parseTree);
+	cleanup_tree(parseTree); //deallocates the tree and nodes
 
 }
 
-
 /**
+* Helper function to check to see if the token is an operator or not
 *
+* @param token: an element of the string the user inputted
 *
-*
-*
-*
+* @return: op_type_t of the specific mathematical operator, if none then NO_OP
 */
 op_type_t op_check(const char *token) {
 
@@ -95,20 +99,28 @@ op_type_t op_check(const char *token) {
 }
 
 /**
+* Helper function to check if the token is an int or not
 *
+* @param token: an element of the string the user inputted
 *
-*
-*
-*
+* @return: exp_type_t that's either integer or symbol
 *
 */
 exp_type_t int_check(const char *token) {
 
-	char *ptr;
+	char *tokenPtr;
 
-	strtol(token, &ptr, 10); //extracting the string into an integer
+	strtol(token, &tokenPtr, 10); //extracting the string into an integer
 
-	return (*ptr == '\0') ? INTEGER : SYMBOL;  //if it's not null terminated
+	if (*tokenPtr == '\0') {
+		
+		return INTEGER; //if it has null terminator
+
+	} else {
+
+		return SYMBOL;
+
+	}
 
 }
 
@@ -153,10 +165,6 @@ tree_node_t *parse(stack_t *stack) {
 
 		}
 
-//		printf("Right node parsed: %s\n", rightNode->token);
-
-//		printf("Left node parsed: %s\n", leftNode->token);
-
 		return make_interior(opParse, tokenParse, leftNode, rightNode);
 
 	} else if (opParse == Q_OP) { // ternary operation: a ? b : c
@@ -173,11 +181,9 @@ tree_node_t *parse(stack_t *stack) {
 
 		}
 
-		tree_node_t *altParse = make_interior(ALT_OP, ":", trueNode, falseNode); //makes an alternative as b : c
+		tree_node_t *altNode = make_interior(ALT_OP, ":", trueNode, falseNode);
 
-		tree_node_t *ternaryParse =  make_interior(Q_OP, tokenParse, testNode, altParse);
-
-//		((interior_node_t*)ternaryParse)->right = altParse;
+		tree_node_t *ternaryParse = make_interior(Q_OP, Q_OP_STR, testNode, altNode);
 
 		return ternaryParse;
 
@@ -190,7 +196,7 @@ tree_node_t *parse(stack_t *stack) {
 	}
 
 
-	fprintf(stderr, "Illegal token");
+	fprintf(stderr, "Illegal token\n");
 
 	return NULL;
 
@@ -217,7 +223,7 @@ tree_node_t *make_parse_tree(char *expr) {
 
 	char *tokenParse = strtok(expr, " ");
 
-	while (tokenParse) {
+	while (tokenParse) { //iterates each token and pushing it into the stack
 
 		push(stackParse, tokenParse);
 
@@ -231,7 +237,7 @@ tree_node_t *make_parse_tree(char *expr) {
 
 		if (parseError == TOO_FEW_TOKENS) { //not enough tokens to be parsed
 
-			fprintf(stderr, "Invalid expression, not enough tokens");
+			fprintf(stderr, "Invalid expression, not enough tokens\n"); 
 
 			free_stack(stackParse);
 
@@ -245,7 +251,7 @@ tree_node_t *make_parse_tree(char *expr) {
 
 		parseError = TOO_MANY_TOKENS; //too many tokens to be parsed
 
-		fprintf(stderr, "Invalid expression, too many tokens");
+		fprintf(stderr, "Invalid expression, too many tokens\n");
 
 		free_stack(stackParse);
 
@@ -368,7 +374,7 @@ int eval_tree(tree_node_t *node) {
 
 				if (leftNode->type != LEAF) {
 
-					fprintf(stderr, "error");
+					fprintf(stderr, "error\n");
 
 					return 0;
 
@@ -459,7 +465,6 @@ void print_infix(tree_node_t * node) {
 	}
 
 }
-
 
 /**
 *
