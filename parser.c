@@ -15,7 +15,7 @@
 
 #include <string.h>
 
-//#include <ctype.h> //used to obtain isdigit() function
+#include <ctype.h> //used for isalpha() and isdigit() function
 
 #include "stack.h"
 
@@ -27,6 +27,72 @@
 
 parse_error_t parseError = PARSE_NONE; //global variable representing parsing errors, starts with no errors in beginning
 
+eval_error_t evalError = EVAL_NONE; //global variable representing evaluating errors, starts with no errors in beginning
+
+void parse_error_message(parse_error_t error) {
+
+	if (error == TOO_FEW_TOKENS) {
+
+		fprintf(stderr, "Invalid expression, not enough tokens\n"); 
+ 
+	} else if (error == TOO_MANY_TOKENS) {
+
+		fprintf(stderr, "Invalid expression, too many tokens\n");
+
+	} else if (error == ILLEGAL_TOKEN) {
+
+		fprintf(stderr, "Illegal token\n"); //when the token can't be parsed
+
+	}
+
+}
+
+/**
+* Helper function to output specific evaluation error message
+* 
+* @param error: eval_error_t object of specific error
+*
+* @return: error message of specific error
+*
+*/
+void eval_error_message(eval_error_t error) {
+
+	if (error == DIVISION_BY_ZERO) {
+
+		fprintf(stderr, "Division by zero\n"); //can't divide by 0
+
+	} else if (error == INVALID_MODULUS) {
+
+		fprintf(stderr, "Modulus by zero\n"); //can't modulus by 0
+
+	} else if (error == UNDEFINED_SYMBOL) { 
+
+		fprintf(stderr, "Undefined symbol\n"); //when user looks up symbol that's not in symbol table
+
+	} else if (error == UNKNOWN_OPERATION) {
+
+		fprintf(stderr, "Unknown operation\n"); //when user inputs unknown operation
+
+	} else if (error == UNKNOWN_EXP_TYPE) {
+
+		fprintf(stderr, "Unknown node type\n"); //the type of the node is unknown
+
+	} else if (error == MISSING_LVALUE) {
+
+		fprintf(stderr, "Missing l-value\n");
+
+	} else if (error == INVALID_LVALUE) {
+
+		fprintf(stderr, "Invalid l-value\n");
+
+	} else if (error == SYMTAB_FULL) {
+
+		fprintf(stderr, "No room in symbol table\n");
+
+	}
+
+}
+
 /**
 * Reads the expression, evaluates the expression, and outputs it in a loop
 *
@@ -37,19 +103,33 @@ parse_error_t parseError = PARSE_NONE; //global variable representing parsing er
 */
 void rep(char *exp) {
 
+	parseError = PARSE_NONE;
+
 	tree_node_t *parseTree = make_parse_tree(exp);
 
-	if (parseTree == NULL) {
+	if (parseError != PARSE_NONE) {
 
-		return;
+		parse_error_message(parseError);
+
+	} else {
+
+		evalError = EVAL_NONE; //setting eval error to none everytime the loop occurs
+
+		int result = eval_tree(parseTree);
+
+		if (evalError != EVAL_NONE) { //if there are errors, error message will pop up
+
+			eval_error_message(evalError);
+
+		} else { //if no errors, normal output will occur
+
+			print_infix(parseTree);
+
+			printf(" = %d\n", result); //results come after the = sign
+
+		}
 
 	}
-
-	int result = eval_tree(parseTree);
-
-	print_infix(parseTree);
-
-	printf(" = %d\n", result); //results come after the = sign
 
 	cleanup_tree(parseTree); //deallocates the tree and nodes
 
@@ -97,15 +177,15 @@ op_type_t op_check(const char *token) {
 	return NO_OP; //if token doesn't match any operation
 
 }
+/*
 
-/**
 * Helper function to check if the token is an int or not
 *
 * @param token: an element of the string the user inputted
 *
 * @return: exp_type_t that's either integer or symbol
 *
-*/
+
 exp_type_t int_check(const char *token) {
 
 	char *tokenPtr;
@@ -116,32 +196,49 @@ exp_type_t int_check(const char *token) {
 		
 		return INTEGER; //if it has null terminator
 
-	} else {
+	} else if (isalpha(token[0])) {
+
+	
+		for (int i = 1; token[i] != '\0'; i++) {
+		
+			char tokIllegal = token[i];
+
+			if (!isdigit(tokIllegal) && !isalpha(tokIllegal)) {
+			
+				evalError = ILLEGAL_TOKEN;
+
+				return NULL;
+
+			}
+
+		}
 
 		return SYMBOL;
 
 	}
 
+	return NULL;
+
 }
+*/
 
 /**
+* Parsing the stack to build a parse tree
 *
+* @param stack: a stack of tokens that will be parsed
 *
-*
-*
+* @return: the root of parse tree
 *
 */
 tree_node_t *parse(stack_t *stack) {
 
-	if (empty_stack(stack)) {
-
-		parseError = TOO_FEW_TOKENS;
+	if (empty_stack(stack)) { //parse is called with recursion, so it should be checked
 
 		return NULL;
 
 	}
 
-	char *tokenParse = top(stack);
+	char *tokenParse = top(stack); //root of the stack
 
 	pop(stack); //must remove token in the stack
 
@@ -149,19 +246,13 @@ tree_node_t *parse(stack_t *stack) {
 
 	if (opParse != NO_OP && opParse != Q_OP) {
 
-		tree_node_t *rightNode = parse(stack);
+		tree_node_t *rightNode = parse(stack); 
 
 		tree_node_t *leftNode = parse(stack);
 
-		if (rightNode == NULL) {
+		if (rightNode == NULL || leftNode == NULL) { 
 
-			return NULL;
-
-		}
-
-		if (leftNode == NULL) {
-
-			return NULL;
+			return NULL; //terminates the parsing phase
 
 		}
 
@@ -177,49 +268,78 @@ tree_node_t *parse(stack_t *stack) {
 
 		if (testNode == NULL || trueNode == NULL || falseNode == NULL) {
 
-			return NULL;
+			return NULL; //terminates the parsing phase
 
 		}
 
-		tree_node_t *altNode = make_interior(ALT_OP, ":", trueNode, falseNode);
+		tree_node_t *altNode = make_interior(ALT_OP, ":", trueNode, falseNode); //alternative node that represents right field of ternary node 
 
-		tree_node_t *ternaryParse = make_interior(Q_OP, Q_OP_STR, testNode, altNode);
+		tree_node_t *ternaryNode = make_interior(Q_OP, Q_OP_STR, testNode, altNode); //sets alternative node as the right node of ternary node
 
-		return ternaryParse;
+		return ternaryNode;
 
 	} else {  //if token isn't an operation, token is a decimal integer, symbol, or literal
 
-		exp_type_t expParse = int_check(tokenParse);
+		exp_type_t expNode;
+		//exp_type_t expNode = int_check(tokenParse);
+		if (tokenParse[0] == '-') {
 
-		return make_leaf(expParse, tokenParse);
+			parseError = ILLEGAL_TOKEN;
+			
+		}
+
+
+		if (isdigit(tokenParse[0])) {
+    	
+			for (int i = 1; tokenParse[i] != '\0'; i++) {
+        
+				if (!isdigit(tokenParse[i])) {
+                
+		    		parseError = ILLEGAL_TOKEN;
+        
+				}
+
+			}
+
+    		expNode = INTEGER;
+	    
+		} else if (isalpha(tokenParse[0])) {
+		
+			for (int i = 1; tokenParse[i] != '\0'; i++) {
+
+					if (!isalnum(tokenParse[i])) {
+
+						parseError = ILLEGAL_TOKEN;
+
+					}
+
+			}
+
+			expNode = SYMBOL; 
+
+		}
+
+		return make_leaf(expNode, tokenParse);
 
 	}
 
-
-	fprintf(stderr, "Illegal token\n");
+	evalError = ILLEGAL_TOKEN;
 
 	return NULL;
 
 }
 
 /**
+* Builds the parse tree from building a stack
 *
+* @param expr: an expression as a C string inputted by the user
 *
-*
-*
+* @return: root of an parse tree
 *
 */
 tree_node_t *make_parse_tree(char *expr) {
 
-	stack_t *stackParse = make_stack();
-
-	if (stackParse == NULL) {
-
-		fprintf(stderr, "stack can't be created\n");
-
-		return NULL;
-
-	}
+	stack_t *stackParse = make_stack(); //builds a stack
 
 	char *tokenParse = strtok(expr, " ");
 
@@ -235,23 +355,17 @@ tree_node_t *make_parse_tree(char *expr) {
 
 	if (rootParse == NULL) {
 
-		if (parseError == TOO_FEW_TOKENS) { //not enough tokens to be parsed
+		parseError = TOO_FEW_TOKENS; //not enough tokens to be parsed
 
-			fprintf(stderr, "Invalid expression, not enough tokens\n"); 
+		free_stack(stackParse);
 
-			free_stack(stackParse);
-
-			return NULL;
-
-		}
+		return NULL;
 
 	}
 
 	if (!empty_stack(stackParse)) { //checks if stack is not empty and see if there's too many tokens
 
 		parseError = TOO_MANY_TOKENS; //too many tokens to be parsed
-
-		fprintf(stderr, "Invalid expression, too many tokens\n");
 
 		free_stack(stackParse);
 
@@ -266,7 +380,7 @@ tree_node_t *make_parse_tree(char *expr) {
 }
 
 /**
-*
+* Evaluates the parse tree and gets the result
 *
 *
 *
@@ -292,9 +406,9 @@ int eval_tree(tree_node_t *node) {
 
 			if (*ptr != '\0') {
 
-				fprintf(stderr, "Invalid l-value\n");
+				evalError = INVALID_LVALUE;
 
-				exit(EXIT_FAILURE);
+				return 0;
 
 			}
 
@@ -307,9 +421,10 @@ int eval_tree(tree_node_t *node) {
 
 			if (symbolVal == NULL) {
 
-				fprintf(stderr, "Undefined symbol\n");
+				evalError = UNDEFINED_SYMBOL;
 
-				exit(EXIT_FAILURE);
+				return 0;
+				
 			}
 
 			return symbolVal->val;
@@ -346,7 +461,7 @@ int eval_tree(tree_node_t *node) {
 
 				if (rightVal == 0) {
 
-					fprintf(stderr, "Division by zero\n");
+					evalError = DIVISION_BY_ZERO;					
 
 					return 0;
 
@@ -358,23 +473,23 @@ int eval_tree(tree_node_t *node) {
 
 				if (rightVal == 0) {
 
-					fprintf(stderr, "Divisions by zero\n");
+					evalError = INVALID_MODULUS;
 
-					exit(EXIT_FAILURE);
+					return 0;
 
 				}
 
-				return leftVal / rightVal;
+				return leftVal % rightVal;
 
-			}
+			} 
 
 		} else {
 
 			if (interiorNode->op == ASSIGN_OP) {
 
-				if (leftNode->type != LEAF) {
+				if (((leaf_node_t *)leftNode->node)->exp_type != SYMBOL) {
 
-					fprintf(stderr, "error\n");
+					evalError = INVALID_LVALUE;
 
 					return 0;
 
@@ -416,13 +531,13 @@ int eval_tree(tree_node_t *node) {
 
 	} else {
 
-		fprintf(stderr, "Unknown operation\n");
+		evalError = UNKNOWN_EXP_TYPE;
 
 		return 0;
 
 	}
 
-	return 0; //if there's no interior or leaf node
+	return 0;
 
 }
 
