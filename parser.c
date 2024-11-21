@@ -33,15 +33,19 @@ void parse_error_message(parse_error_t error) {
 
 	if (error == TOO_FEW_TOKENS) {
 
-		fprintf(stderr, "Invalid expression, not enough tokens\n");
+		fprintf(stderr, "Invalid expression, not enough tokens\n"); //not enough tokens to handle
 
 	} else if (error == TOO_MANY_TOKENS) {
 
-		fprintf(stderr, "Invalid expression, too many tokens\n");
+		fprintf(stderr, "Invalid expression, too many tokens\n"); //too many tokens to handle
 
 	} else if (error == ILLEGAL_TOKEN) {
 
 		fprintf(stderr, "Illegal token\n"); //when the token can't be parsed
+
+	} else if (error == INVALID_ASSIGNMENT) {
+
+		fprintf(stderr, "Invalid assignment\n"); //attemping to assing left side that's not a symbol
 
 	}
 
@@ -124,6 +128,12 @@ void rep(char *exp) {
 			eval_error_message(evalError);
 
 			cleanup_tree(parseTree); //deallocates the tree and nodes
+
+		} else if (parseError != PARSE_NONE) { //parse error only used to handle invalid assignment
+
+			parse_error_message(parseError); 
+
+			cleanup_tree(parseTree);
 
 		} else { //if no errors, normal output will occur
 
@@ -472,7 +482,7 @@ int eval_tree(tree_node_t *node) {
 
 				if (leftType->exp_type != SYMBOL) { //left node must be symbol for assignment
 
-					evalError = INVALID_LVALUE;
+					parseError = INVALID_ASSIGNMENT;
 
 					return 0;
 
@@ -588,15 +598,9 @@ void cleanup_tree(tree_node_t * node) {
 
 	if (node->type == LEAF) {
 
-		leaf_node_t *leafNode = (leaf_node_t *)node->node;
+		leaf_node_t *leafNode = (leaf_node_t *)node->node; //only deallocates the leaf node since it only has node in the struct
 
-		free(leafNode); //only deallocates the leaf node since it only has node in the struct
-
-		if (node->token != NULL) {
-
-			free(node->token);
-
-		}
+		free(leafNode);
 
 	} else if (node->type == INTERIOR) { //interior has two node childs
 
@@ -611,5 +615,7 @@ void cleanup_tree(tree_node_t * node) {
 	}
 
 	free(node);
+
+//	free(node->node);
 
 }
