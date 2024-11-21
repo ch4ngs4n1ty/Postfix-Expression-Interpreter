@@ -32,11 +32,25 @@ tree_node_t *make_interior(op_type_t op, char *token, tree_node_t *left, tree_no
 
 	tree_node_t *node = (tree_node_t *)malloc(sizeof(tree_node_t));
 
+	if (node == NULL) { //if node is null, it returns NULL
+			
+        return NULL;
+    
+	}
+
 	node->type = INTERIOR; //set the node as INTERIOR
 
 	node->token = token; // set token to the node
 
 	interior_node_t *nodeInterior = (interior_node_t *)malloc(sizeof(interior_node_t));
+
+	if (nodeInterior == NULL) {
+
+    	free(node); //must deallocate node if nodeInterior fails to make memory allocation
+        
+		return NULL;
+
+    }
 
 	nodeInterior->op = op;
 
@@ -64,11 +78,25 @@ tree_node_t *make_leaf(exp_type_t exp_type, char *token) {
 
 	tree_node_t *node = (tree_node_t *)malloc(sizeof(tree_node_t));
 
+	if (node == NULL) { //if node is null, it returns NULL
+			
+    	return NULL;
+    
+	}
+
 	node->type = LEAF; //set node type to LEAF
 
 	node->token = token; //set token to node
 
 	leaf_node_t *nodeLeaf = (leaf_node_t *)malloc(sizeof(leaf_node_t));
+
+	if (nodeLeaf == NULL) {
+
+    	free(node); //must deallocate node if nodeLeaf fails to make memory allocation
+        
+		return NULL;
+
+    }
 
 	nodeLeaf->exp_type = exp_type;
 
