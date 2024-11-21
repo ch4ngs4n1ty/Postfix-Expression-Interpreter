@@ -32,9 +32,7 @@ void rep(char *exp); //skeleton of read eval loop
 */
 void read_eval_print() {
 
-	char user_input[MAX_BUFFER]; //user input buffer
-
-	printf("Enter postfix expressions (CTRL-D to exit):\n");
+	char user_input[MAX_BUFFER] = {0}; //user input buffer
 
 	while (printf("> "), fgets(user_input, sizeof(user_input), stdin) != NULL) { //everytime the user does standard input, the "> " will be printed before picking up user_input
 
@@ -64,7 +62,9 @@ void read_eval_print() {
 
 	}
 
-	printf(" <-- user entered CTRL-D\n");
+	printf("\n");
+
+    dump_table();  
 
 }
 
@@ -93,16 +93,15 @@ int main(int argc, char *argv[]) {
 	char *filename = argv[1];
 
 	build_table(filename);
-
+	
 	dump_table(); //outputs the beginning symbol table
 
-	read_eval_print();
+	printf("Enter postfix expressions (CTRL-D to exit):\n");
 
-	dump_table(); //outputs the final symbol table
+	read_eval_print();
 
 	free_table();
 
 	return EXIT_SUCCESS;
-
 
 }
