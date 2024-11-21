@@ -63,7 +63,7 @@ void eval_error_message(eval_error_t error) {
 
 	} else if (error == INVALID_MODULUS) {
 
-		fprintf(stderr, "Modulus by zero\n"); //can't modulus by 0
+		fprintf(stderr, "Division by zero\n"); //can't modulus by 0
 
 	} else if (error == UNDEFINED_SYMBOL) { 
 
@@ -491,15 +491,29 @@ int eval_tree(tree_node_t *node) {
 
 				int conditionVal = eval_tree(leftNode);
 
-				interior_node_t *altVal = (interior_node_t *)rightNode->node;
+				tree_node_t *altNode = rightNode;
 
-				int leftVal = eval_tree(altVal->left);
+				interior_node_t *altVal = (interior_node_t *)altNode->node;
 
-				int rightVal = eval_tree(altVal->right);
+				if (conditionVal) {
 
-				int result = conditionVal ? leftVal : rightVal;
+					return eval_tree(altVal->left);
 
-				return result;
+				} else {
+
+					return eval_tree(altVal->right);
+
+				}
+//
+				//interior_node_t *altVal = (interior_node_t *)rightNode->node;
+//
+				//int leftVal = eval_tree(altVal->left);
+//
+				//int rightVal = eval_tree(altVal->right);
+//
+				//int result = conditionVal ? leftVal : rightVal;
+//
+				//return result;
 
 			}
 
