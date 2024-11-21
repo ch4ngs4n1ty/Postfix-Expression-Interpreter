@@ -107,7 +107,7 @@ void rep(char *exp) {
 
 	tree_node_t *parseTree = make_parse_tree(exp);
 
-	if (parseError != PARSE_NONE) {
+	if (parseError != PARSE_NONE) { //if there's an error while parsing expression
 
 		parse_error_message(parseError);
 
@@ -124,7 +124,6 @@ void rep(char *exp) {
 			eval_error_message(evalError);
 
 			cleanup_tree(parseTree); //deallocates the tree and nodes
-
 
 		} else { //if no errors, normal output will occur
 
@@ -182,50 +181,6 @@ op_type_t op_check(const char *token) {
 	return NO_OP; //if token doesn't match any operation
 
 }
-/*
-
-* Helper function to check if the token is an int or not
-*
-* @param token: an element of the string the user inputted
-*
-* @return: exp_type_t that's either integer or symbol
-*
-
-exp_type_t int_check(const char *token) {
-
-	char *tokenPtr;
-
-	strtol(token, &tokenPtr, 10); //extracting the string into an integer
-
-	if (*tokenPtr == '\0') {
-		
-		return INTEGER; //if it has null terminator
-
-	} else if (isalpha(token[0])) {
-
-	
-		for (int i = 1; token[i] != '\0'; i++) {
-		
-			char tokIllegal = token[i];
-
-			if (!isdigit(tokIllegal) && !isalpha(tokIllegal)) {
-			
-				evalError = ILLEGAL_TOKEN;
-
-				return NULL;
-
-			}
-
-		}
-
-		return SYMBOL;
-
-	}
-
-	return NULL;
-
-}
-*/
 
 /**
 * Parsing the stack to build a parse tree
@@ -239,7 +194,7 @@ tree_node_t *parse(stack_t *stack) {
 
 	if (empty_stack(stack)) { //parse is called with recursion, so it should be checked
 
-		return NULL;
+		return NULL; //when returned null, it will catch error of not enough token
 
 	}
 
@@ -257,6 +212,8 @@ tree_node_t *parse(stack_t *stack) {
 
 		if (rightNode == NULL || leftNode == NULL) { 
 
+			fprintf(stderr, "Invalid expression\n");
+
 			return NULL; //terminates the parsing phase
 
 		}
@@ -272,6 +229,8 @@ tree_node_t *parse(stack_t *stack) {
 		tree_node_t *testNode = parse(stack); //b expression, false
 
 		if (testNode == NULL || trueNode == NULL || falseNode == NULL) {
+
+			fprintf(stderr, "Invalid ternary expression\n");
 
 			return NULL; //terminates the parsing phase
 
@@ -312,7 +271,7 @@ tree_node_t *parse(stack_t *stack) {
 		
 			for (int i = 1; tokenParse[i] != '\0'; i++) {
 
-					if (!isalnum(tokenParse[i])) {
+					if (!isalnum(tokenParse[i])) { //checks the symbol with alphanumeric characters
 
 						parseError = ILLEGAL_TOKEN;
 
@@ -387,14 +346,16 @@ tree_node_t *make_parse_tree(char *expr) {
 /**
 * Evaluates the parse tree and gets the result
 *
-* @param node:
+* @param node: tree_node_t object of the node that's in the parse tree
 *
-* @return: 
+* @return: an integer result that's evaluated
 *
 */
 int eval_tree(tree_node_t *node) {
 
 	if (node == NULL) {
+
+		evalError = MISSING_LVALUE; //when a node is missing
 
 		return 0;
 
@@ -408,9 +369,9 @@ int eval_tree(tree_node_t *node) {
 
 			char *ptr;
 
-			int leafVal = strtol(node->token, &ptr, 10);
+			int leafVal = strtol(node->token, &ptr, 10); //extracts string token into an integer
 
-			if (*ptr != '\0') {
+			if (*ptr != '\0') { //used to check if this integer is valid or not
 
 				evalError = INVALID_LVALUE;
 
@@ -419,7 +380,6 @@ int eval_tree(tree_node_t *node) {
 			}
 
 			return leafVal;
-
 
 		} else if (leafNode->exp_type == SYMBOL) {
 
@@ -441,15 +401,15 @@ int eval_tree(tree_node_t *node) {
 
 		interior_node_t *interiorNode = (interior_node_t *)node->node;
 
-		tree_node_t *leftNode = interiorNode->left;
+		tree_node_t *leftNode = interiorNode->left; //left node
 
-		tree_node_t *rightNode = interiorNode->right;
+		tree_node_t *rightNode = interiorNode->right; //right node
 
-		if (interiorNode->op != ASSIGN_OP && interiorNode->op != Q_OP) {
+		if (interiorNode->op != ASSIGN_OP && interiorNode->op != Q_OP) { //only of operator is not assignment or ternary
 
-			int leftVal = eval_tree(leftNode);
+			int leftVal = eval_tree(leftNode); //value of left node
 
-			int rightVal = eval_tree(rightNode);
+			int rightVal = eval_tree(rightNode); //value of right node
 
 			if (interiorNode->op == ADD_OP) {
 
@@ -465,9 +425,9 @@ int eval_tree(tree_node_t *node) {
 
 			} else if (interiorNode->op == DIV_OP) {
 
-				if (rightVal == 0) {
+				if (rightVal == 0) { //if rightVal is 0, it means division by 0
 
-					evalError = DIVISION_BY_ZERO;					
+					evalError = DIVISION_BY_ZERO;			
 
 					return 0;
 
@@ -475,9 +435,9 @@ int eval_tree(tree_node_t *node) {
 
 				return leftVal / rightVal;
 
-			} else if (interiorNode->op == MOD_OP) {
+			} else if (interiorNode->op == MOD_OP) { 
 
-				if (rightVal == 0) {
+				if (rightVal == 0) { //if rightval is 0, it means modulus by 0
 
 					evalError = INVALID_MODULUS;
 
@@ -493,7 +453,9 @@ int eval_tree(tree_node_t *node) {
 
 			if (interiorNode->op == ASSIGN_OP) {
 
-				if (((leaf_node_t *)leftNode->node)->exp_type != SYMBOL) {
+				leaf_node_t *leftType = (leaf_node_t *)leftNode->node; //added individual variable to make it easier to read
+
+				if (leftType->exp_type != SYMBOL) { //left node must be symbol for assignment
 
 					evalError = INVALID_LVALUE;
 
@@ -503,13 +465,21 @@ int eval_tree(tree_node_t *node) {
 
 				char *varName = leftNode->token;
 
-				symbol_t *sym = lookup_table(varName);
+				symbol_t *sym = lookup_table(varName); //symbol name
 
-				int val = eval_tree(rightNode);
+				int val = eval_tree(rightNode); //value the user assigns for the symbol
 
 				if (sym == NULL) {
 
 					sym = create_symbol(varName, val);
+
+					if (sym == NULL) {
+
+						evalError = SYMTAB_FULL; //if there's no room in symbol table
+
+						return 0;
+	
+					}
 
 				}
 
@@ -517,7 +487,7 @@ int eval_tree(tree_node_t *node) {
 
 				return val;
 
-			} else if (interiorNode->op == Q_OP) {
+			} else if (interiorNode->op == Q_OP) { //ternary operation
 
 				int conditionVal = eval_tree(leftNode);
 
@@ -537,7 +507,7 @@ int eval_tree(tree_node_t *node) {
 
 	} else {
 
-		evalError = UNKNOWN_EXP_TYPE;
+		evalError = UNKNOWN_EXP_TYPE; //if it isn't leaf or interior, then unknown expression type gets thrown
 
 		return 0;
 
@@ -548,20 +518,14 @@ int eval_tree(tree_node_t *node) {
 }
 
 /**
+* Outputs the infix expression from the tree including the parentheses
 *
+* @param node: tree_node_t object of the tree
 *
-*
-*
-*
+* @return: the output of the infix including parentheses
 *
 */
 void print_infix(tree_node_t * node) {
-
-	if (node == NULL) {
-
-		return;
-
-	}
 
 	//example: "a" "b" "+" "c" "*" "7" "+" =  (((a+b)*c)+7)
 
@@ -575,11 +539,11 @@ void print_infix(tree_node_t * node) {
 
 		printf("(");
 
-		print_infix(interiorNode->left);
+		print_infix(interiorNode->left); //left node recursive call 
 
 		printf("%s", node->token);
 
-		print_infix(interiorNode->right);
+		print_infix(interiorNode->right); //right node recursive call
 
 		printf(")");
 
@@ -588,24 +552,20 @@ void print_infix(tree_node_t * node) {
 }
 
 /**
+* Deallocates the dynamic memory of the expression tree
 *
+* @param node: tree_node_t object of the current node
 *
-*
+* @return: free dynamic memory of the tree
 *
 */
 void cleanup_tree(tree_node_t * node) {
-
-	if (node == NULL) {
-
-		return;
-
-	}
 
 	if (node->type == LEAF) {
 
 		leaf_node_t *leafNode = (leaf_node_t *)node->node;
 
-		free(leafNode);
+		free(leafNode); //only deallocates the leaf node since it only has node in the struct
 
 	} else if (node->type == INTERIOR) { //interior has two node childs
 
