@@ -1,6 +1,6 @@
 //
 // file: parser.c
-// description: implementation of parser data type, 
+// description: implementation of parser data type,
 // evaluating and parsing the user's expressions
 //
 // @author: Ethan Chang
@@ -33,8 +33,8 @@ void parse_error_message(parse_error_t error) {
 
 	if (error == TOO_FEW_TOKENS) {
 
-		fprintf(stderr, "Invalid expression, not enough tokens\n"); 
- 
+		fprintf(stderr, "Invalid expression, not enough tokens\n");
+
 	} else if (error == TOO_MANY_TOKENS) {
 
 		fprintf(stderr, "Invalid expression, too many tokens\n");
@@ -49,7 +49,7 @@ void parse_error_message(parse_error_t error) {
 
 /**
 * Helper function to output specific evaluation error message
-* 
+*
 * @param error: eval_error_t object of specific error
 *
 * @return: error message of specific error
@@ -65,7 +65,7 @@ void eval_error_message(eval_error_t error) {
 
 		fprintf(stderr, "Division by zero\n"); //can't modulus by 0
 
-	} else if (error == UNDEFINED_SYMBOL) { 
+	} else if (error == UNDEFINED_SYMBOL) {
 
 		fprintf(stderr, "Undefined symbol\n"); //when user looks up symbol that's not in symbol table
 
@@ -79,15 +79,15 @@ void eval_error_message(eval_error_t error) {
 
 	} else if (error == MISSING_LVALUE) {
 
-		fprintf(stderr, "Missing l-value\n");
+		fprintf(stderr, "Missing l-value\n"); //missing the left node
 
 	} else if (error == INVALID_LVALUE) {
 
-		fprintf(stderr, "Invalid l-value\n");
+		fprintf(stderr, "Invalid l-value\n"); //left node value is invalid
 
 	} else if (error == SYMTAB_FULL) {
 
-		fprintf(stderr, "No room in symbol table\n");
+		fprintf(stderr, "No room in symbol table\n"); //if there's no memory space for symbol table
 
 	}
 
@@ -194,6 +194,8 @@ tree_node_t *parse(stack_t *stack) {
 
 	if (empty_stack(stack)) { //parse is called with recursion, so it should be checked
 
+		parseError = TOO_FEW_TOKENS;
+
 		return NULL; //when returned null, it will catch error of not enough token
 
 	}
@@ -206,13 +208,15 @@ tree_node_t *parse(stack_t *stack) {
 
 	if (opParse != NO_OP && opParse != Q_OP) {
 
-		tree_node_t *rightNode = parse(stack); 
+		tree_node_t *rightNode = parse(stack);
 
 		tree_node_t *leftNode = parse(stack);
 
-		if (rightNode == NULL || leftNode == NULL) { 
+		if (rightNode == NULL || leftNode == NULL) {
 
-			fprintf(stderr, "Invalid expression\n");
+			cleanup_tree(rightNode);
+
+			cleanup_tree(leftNode);
 
 			return NULL; //terminates the parsing phase
 
@@ -230,13 +234,17 @@ tree_node_t *parse(stack_t *stack) {
 
 		if (testNode == NULL || trueNode == NULL || falseNode == NULL) {
 
-			fprintf(stderr, "Invalid ternary expression\n");
+			cleanup_tree(falseNode);
+
+			cleanup_tree(trueNode);
+
+			cleanup_tree(testNode);
 
 			return NULL; //terminates the parsing phase
 
 		}
 
-		tree_node_t *altNode = make_interior(ALT_OP, ":", trueNode, falseNode); //alternative node that represents right field of ternary node 
+		tree_node_t *altNode = make_interior(ALT_OP, ":", trueNode, falseNode); //alternative node that represents right field of ternary node
 
 		tree_node_t *ternaryNode = make_interior(Q_OP, Q_OP_STR, testNode, altNode); //sets alternative node as the right node of ternary node
 
@@ -245,31 +253,30 @@ tree_node_t *parse(stack_t *stack) {
 	} else {  //if token isn't an operation, token is a decimal integer, symbol, or literal
 
 		exp_type_t expNode;
-		//exp_type_t expNode = int_check(tokenParse);
 
 		if (tokenParse[0] == '-') {
 
 			parseError = ILLEGAL_TOKEN;
-			
+
 		}
 
 		if (isdigit(tokenParse[0])) {
-    	
-			for (int i = 1; tokenParse[i] != '\0'; i++) {
-        
-				if (!isdigit(tokenParse[i])) {
-                
+
+			for (int i = 1; tokenParse[i] != '\0'; i++) { //loop for each characer
+
+				if (!isdigit(tokenParse[i])) { //if there's non-digit char, then it's not an integer
+
 		    		parseError = ILLEGAL_TOKEN;
-        
+
 				}
 
 			}
-
+			
     		expNode = INTEGER;
-	    
+
 		} else if (isalpha(tokenParse[0])) {
-		
-			for (int i = 1; tokenParse[i] != '\0'; i++) {
+
+			for (int i = 1; tokenParse[i] != '\0'; i++) { //loop for each character
 
 					if (!isalnum(tokenParse[i])) { //checks the symbol with alphanumeric characters
 
@@ -279,7 +286,13 @@ tree_node_t *parse(stack_t *stack) {
 
 			}
 
-			expNode = SYMBOL; 
+			expNode = SYMBOL;
+
+		}
+
+		if (parseError == ILLEGAL_TOKEN) {
+
+			return NULL; //if token is illegal
 
 		}
 
@@ -319,11 +332,13 @@ tree_node_t *make_parse_tree(char *expr) {
 
 	if (rootParse == NULL) {
 
-		parseError = TOO_FEW_TOKENS; //not enough tokens to be parsed
+		if (parseError == TOO_FEW_TOKENS) {
 
-		free_stack(stackParse);
+			free_stack(stackParse);
 
-		return NULL;
+			return NULL;
+
+		}
 
 	}
 
@@ -367,7 +382,7 @@ int eval_tree(tree_node_t *node) {
 
 		if (leafNode->exp_type == INTEGER) {
 
-			char *ptr;
+			char *ptr = NULL;
 
 			int leafVal = strtol(node->token, &ptr, 10); //extracts string token into an integer
 
@@ -387,10 +402,10 @@ int eval_tree(tree_node_t *node) {
 
 			if (symbolVal == NULL) {
 
-				evalError = UNDEFINED_SYMBOL;
+				evalError = UNDEFINED_SYMBOL; //symbol is undefined
 
 				return 0;
-				
+
 			}
 
 			return symbolVal->val;
@@ -427,7 +442,7 @@ int eval_tree(tree_node_t *node) {
 
 				if (rightVal == 0) { //if rightVal is 0, it means division by 0
 
-					evalError = DIVISION_BY_ZERO;			
+					evalError = DIVISION_BY_ZERO;
 
 					return 0;
 
@@ -435,7 +450,7 @@ int eval_tree(tree_node_t *node) {
 
 				return leftVal / rightVal;
 
-			} else if (interiorNode->op == MOD_OP) { 
+			} else if (interiorNode->op == MOD_OP) {
 
 				if (rightVal == 0) { //if rightval is 0, it means modulus by 0
 
@@ -447,7 +462,7 @@ int eval_tree(tree_node_t *node) {
 
 				return leftVal % rightVal;
 
-			} 
+			}
 
 		} else {
 
@@ -478,7 +493,7 @@ int eval_tree(tree_node_t *node) {
 						evalError = SYMTAB_FULL; //if there's no room in symbol table
 
 						return 0;
-	
+
 					}
 
 				}
@@ -497,23 +512,13 @@ int eval_tree(tree_node_t *node) {
 
 				if (conditionVal) {
 
-					return eval_tree(altVal->left);
+					return eval_tree(altVal->left); //true condition of ternary operation
 
 				} else {
 
-					return eval_tree(altVal->right);
+					return eval_tree(altVal->right); //false condition of ternary operation
 
 				}
-//
-				//interior_node_t *altVal = (interior_node_t *)rightNode->node;
-//
-				//int leftVal = eval_tree(altVal->left);
-//
-				//int rightVal = eval_tree(altVal->right);
-//
-				//int result = conditionVal ? leftVal : rightVal;
-//
-				//return result;
 
 			}
 
@@ -539,7 +544,7 @@ int eval_tree(tree_node_t *node) {
 * @return: the output of the infix including parentheses
 *
 */
-void print_infix(tree_node_t * node) {
+void print_infix(tree_node_t *node) {
 
 	//example: "a" "b" "+" "c" "*" "7" "+" =  (((a+b)*c)+7)
 
@@ -553,7 +558,7 @@ void print_infix(tree_node_t * node) {
 
 		printf("(");
 
-		print_infix(interiorNode->left); //left node recursive call 
+		print_infix(interiorNode->left); //left node recursive call
 
 		printf("%s", node->token);
 
@@ -575,11 +580,23 @@ void print_infix(tree_node_t * node) {
 */
 void cleanup_tree(tree_node_t * node) {
 
+	if (node == NULL) { //to only check if node is null, otherwise no point deallocating it
+
+		return;
+
+	}
+
 	if (node->type == LEAF) {
 
 		leaf_node_t *leafNode = (leaf_node_t *)node->node;
 
 		free(leafNode); //only deallocates the leaf node since it only has node in the struct
+
+		if (node->token != NULL) {
+
+			free(node->token);
+
+		}
 
 	} else if (node->type == INTERIOR) { //interior has two node childs
 
