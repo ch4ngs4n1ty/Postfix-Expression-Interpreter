@@ -37,7 +37,7 @@ void build_table(char *filename) {
 
 	if (file == NULL) { //if file can't be opened, then the error occurs
 
-		fprintf(stderr, "error while reading the symbolt table file given on the command line");
+		perror(filename);
 
 		exit(EXIT_FAILURE);
 
@@ -49,7 +49,6 @@ void build_table(char *filename) {
 
 	while (fscanf(file, "%s", nameVar) == 1) { //reading name of the symbols first
 
-
 		if (nameVar[0] == '#') { //if there is # in line, it will be skipped and continues the loop
 
 		        char temp[BUFLEN]; //temporary buffer
@@ -60,15 +59,9 @@ void build_table(char *filename) {
 
 		}
 
-
 		if (fscanf(file, "%d", &valVar) == 1) { //reading integers of the values next
 
-			create_symbol(nameVar, valVar);
-		        //symbol_t *newSymbol = create_symbol(nameVar, valVar); //symbol and value being created as a symbol and added to the table
-
-			//newSymbol->next = symb_tbl; //next symbol will be NULL;
-
-		        //symb_tbl = newSymbol;
+			create_symbol(nameVar, valVar); //symbol and value being created
 
 		}
 
@@ -85,6 +78,12 @@ void build_table(char *filename) {
 *
 */
 void dump_table(void) {
+
+	if (symb_tbl == NULL) {
+
+		return;
+
+	} 
 
 	printf("SYMBOL TABLE:\n");
 
@@ -141,14 +140,6 @@ symbol_t *lookup_table(char *variable) {
 */
 symbol_t *create_symbol(char *name, int val) {
 
-	symbol_t *existSymbol = lookup_table(name);
-
-	if (existSymbol != NULL) {
-
-		return existSymbol;
-
-	}
-
 	symbol_t *newSymbol = (symbol_t *)malloc(sizeof(symbol_t));
 
 	newSymbol->var_name = (char *)malloc(strlen(name) + 1); //plus 1 because it represents null terminator as string
@@ -157,9 +148,9 @@ symbol_t *create_symbol(char *name, int val) {
 
 	newSymbol->val = val;
 
-	newSymbol->next = symb_tbl;
+	newSymbol->next = symb_tbl; //next symbol is NULL
 
-	symb_tbl = newSymbol;
+	symb_tbl = newSymbol; //new symbol added to symbol table
 
 	return (newSymbol);
 

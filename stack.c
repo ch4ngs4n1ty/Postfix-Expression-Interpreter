@@ -59,7 +59,7 @@ void *top(stack_t *stack) {
 
 	if (empty_stack(stack)) { //if stack is empty, it exits with failure
 
-		fprintf(stderr, "attempt to retrieve the top of an empty stack");
+		fprintf(stderr, "attempt to retrieve the top of an empty stack\n");
 
 		exit(EXIT_FAILURE);
 

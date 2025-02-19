@@ -616,6 +616,4 @@ void cleanup_tree(tree_node_t * node) {
 
 	free(node);
 
-//	free(node->node);
-
 }

@@ -82,7 +82,7 @@ void read_eval_print() {
 */
 int main(int argc, char *argv[]) {
 
-	if (argc >  2) { //argc must be less than 2 or error will be occur
+	if (argc > 2) { //argc must be less than 2 or error will be occur
 
 		fprintf(stderr, "Usage: interp [sym-table]\n");
 

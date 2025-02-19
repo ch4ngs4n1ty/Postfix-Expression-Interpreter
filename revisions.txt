@@ -1,0 +1,203 @@
+commit b53facd7a348ff9eede216825209e45c3e32cec0
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Thu Nov 21 00:30:22 2024 -0500
+
+    Completed the parser.c file documentations
+
+commit cfc304740b5651c735d8021caf2fa5f390513b6a
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Wed Nov 20 04:13:11 2024 -0500
+
+    Debugged the memory leaks and able to handle parse errors
+
+commit 6f3eddeef6139f4f3161aef17c982ce0a29cf268
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Wed Nov 20 03:39:27 2024 -0500
+
+    Being able to handle parser errors so far
+
+commit e65ee31dd5952ec172f25f47c18ea2473fdf350c
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 19 20:49:04 2024 -0500
+
+    Almost done with documentations in parser.c file, but working on errors for parse() and is_int() function
+
+commit 1470fe665f5f4c7d4e1006d96c7433f40f9d795f
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 19 19:35:22 2024 -0500
+
+    Completed tree_node.c file documentation
+
+commit e199612dd2714575026027226e31c2956ce90325
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 23:58:25 2024 -0500
+
+    Completed interp.c documentations
+
+commit ba6fafee8e2b6fc0f2501b544075b9ba5ebce181
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 23:22:05 2024 -0500
+
+    Was able to make new variable and get it to output with the symbol table
+
+commit 07506f7de6e18051453fb44e39c8a02574cf28cf
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 17:43:52 2024 -0500
+
+    Completed the symtab.c file documentations
+
+commit 21fe194123b3558c7134fbc89117508773e5ce0a
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 01:32:09 2024 -0500
+
+    Fixed the memory allocations from valgrind, have no memory leaks
+
+commit 6830de0c3c79ef7c08e006b151fc641a12de14ec
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 00:48:49 2024 -0500
+
+    Forgot to add free_table() function for memory deallocation
+
+commit 776f0caefd4bad7e3a01534d27020a4207260515
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Mon Nov 18 00:38:40 2024 -0500
+
+    Completed the documentations for stack.c file
+
+commit b4353139d8503776a63860e4cdae8b9eadc1e68e
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 22:36:59 2024 -0500
+
+    Added the dump_table() function again so it can output at the end when user enters CTRL-D, will work on documentations tomorrow
+
+commit ce35e72b2aea30837e4fee7982f9047d09f950bb
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 22:34:13 2024 -0500
+
+    Finally got the print_infix and rep function to work
+
+commit ee8544ea3235c8df14c85b3522a763273902a945
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 16:55:54 2024 -0500
+
+    Added the rep() and cleanup_tree() function, but struggling on fixing the segmentation fault
+
+commit cf3ed012fb16f64c95ee5d3ef01da5cd5e853ade
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 15:08:11 2024 -0500
+
+    Added the print_infix() function, will be tested later
+
+commit f65a3331c5c3ec65f35f1de0bd09cb5dc20ac925
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 15:02:49 2024 -0500
+
+    Completed the ternary evaluation not tested yet
+
+commit b0515ebedf84b143f7c4fb5b058529fdba077f2f
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 16 14:20:14 2024 -0500
+
+    Added the assignment into the evaluation function
+
+commit abb8b72946279c0e2d8f1347eb01e278b6adffb2
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Fri Nov 15 03:21:44 2024 -0500
+
+    Working on eval_tree() function, almost done with it
+
+commit 2649956b0df640e6c54c16d82245038f5c7221f9
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Fri Nov 15 02:12:15 2024 -0500
+
+    Modified changes to handle ternary operator indivdually from other operators
+
+commit 6de09dac3278809b0ebda3f7e15a91e452a0b22d
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Fri Nov 15 01:45:32 2024 -0500
+
+    Added a ternary expression handler
+
+commit 53dc722121e52673becddc73892d7f290e070e8f
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Fri Nov 15 00:40:18 2024 -0500
+
+    Completed making a function to make parse tree, also build a helper function to check if the token is an int
+
+commit babff5f3c4ce91f171d780780153baaeedaa6647
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Thu Nov 14 19:47:44 2024 -0500
+
+    Still working on parse() function, but added a helper function to check if the token is an operator
+
+commit f5aafb96c2cf1b2dd67cde78d08bd5459d82a5ac
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Thu Nov 14 01:02:16 2024 -0500
+
+    Created make_parse_tree function, will work on parse function next time
+
+commit f27b0f5aa76faf62db678e9dd3b8a84b7c77ea8c
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Thu Nov 14 00:19:47 2024 -0500
+
+    Completed implementing interior and leaf functions
+
+commit 9c004076180de0c30c9ab1370f8fe45bc6fc9167
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Wed Nov 13 01:38:20 2024 -0500
+
+    Completed adding the look_up function inside the read run eval function
+
+commit fe60324d3d303bbbff72a79c0579d56b9c360ac1
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 12 23:33:45 2024 -0500
+
+    Added look_up function to find specific variable in the symbol table
+
+commit 548f9607a59ddc2caea7ac942d91ef9bbd45473a
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 12 21:22:36 2024 -0500
+
+    Added the skeleton for read eval and print loop
+
+commit 3da6762051686878358adeba5c6c3c0aab8de650
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 12 01:53:10 2024 -0500
+
+    Added postfix expression handler
+
+commit 94f1c3155ab0d6357d18cf8e89ef3092cb4a933c
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Tue Nov 12 01:49:42 2024 -0500
+
+    Finally got the symbol table to accurately generate
+
+commit 68b485d7265381dc6468342f461193fb75284f84
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 2 19:16:58 2024 -0400
+
+    Completed the beginning output of the symbol table. Will handle look up functions later
+
+commit af5fbc3643565d5d77b17470e5b853f62d48b83c
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 2 02:02:20 2024 -0400
+
+    Started making symtab.c functions which is build_tbl
+
+commit b89cfc2bfd296a56d331a215a25ab718a9bcbe4d
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 2 00:31:37 2024 -0400
+
+    Created a test file for stack.c individually and seems to work
+
+commit f1ae4e7140dab4ef9c6f033914494821446525d9
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sat Nov 2 00:16:30 2024 -0400
+
+    Finished implementing stack.c functions
+
+commit ea48ef511481adff3ee1d25597ac1b4656e31528
+Author: Ethan L Chang <elc6696@rit.edu>
+Date:   Sun Oct 27 02:02:05 2024 -0400
+
+    Started implementing functions in stack.c file.
